@@ -16,6 +16,7 @@ cooperative = []
 preemptive = []
 uart = []
 network = ["esp-wifi"]
+storage = []
 mips64_timer_tests = []
 cooperative_tests = []
 

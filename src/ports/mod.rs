@@ -3,6 +3,20 @@ use core::time::Duration;
 #[cfg(feature = "network")]
 use esp_wifi::esp_now::EspNow;
 
+/// Errors of platform storage operations.
+#[cfg(feature = "storage")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StorageError {
+    /// Storage is not supported on this platform.
+    Unsupported,
+    /// Storage was not initialized (`init_storage` was not called).
+    NotInitialized,
+    /// Requested range is outside of the storage region.
+    OutOfBounds,
+    /// Low-level driver error.
+    Io,
+}
+
 /// PortTrait contains all the platform specific functions.
 pub trait PortTrait {
     /// Function is called when timer is created. Can be used to set configuration.
@@ -99,6 +113,32 @@ pub trait PortTrait {
     /// the "uart" feature is enabled.
     #[cfg(feature = "uart")]
     fn get_io() -> Self::IoType;
+
+    /// Function for initializing persistent storage (flash).
+    ///
+    /// Called from `init_system` when the "storage" feature is enabled.
+    /// Default implementation does nothing: platforms without storage support
+    /// return [`StorageError::Unsupported`] from all other storage functions.
+    #[cfg(feature = "storage")]
+    fn init_storage() {}
+    /// Returns size in bytes of the storage region available to Martos.
+    #[cfg(feature = "storage")]
+    fn storage_capacity() -> u32 {
+        0
+    }
+    /// Reads `buf.len()` bytes starting at `offset` (relative to the beginning
+    /// of the storage region) into `buf`.
+    #[cfg(feature = "storage")]
+    fn storage_read(_offset: u32, _buf: &mut [u8]) -> Result<(), StorageError> {
+        Err(StorageError::Unsupported)
+    }
+    /// Writes `data` starting at `offset` (relative to the beginning
+    /// of the storage region). Erasing of flash sectors, if needed,
+    /// is the responsibility of the platform implementation.
+    #[cfg(feature = "storage")]
+    fn storage_write(_offset: u32, _data: &[u8]) -> Result<(), StorageError> {
+        Err(StorageError::Unsupported)
+    }
 
     // TODO: split to separate trait?
     #[cfg(feature = "preemptive")]

@@ -5,6 +5,8 @@ mod ports;
 use ports::PortTrait;
 #[cfg(feature = "c-library")]
 pub mod c_api;
+#[cfg(feature = "storage")]
+pub mod raid;
 pub mod task_manager;
 #[cfg(feature = "network")]
 pub mod time_sync;
@@ -31,6 +33,9 @@ pub fn init_system() {
     // Uart
     #[cfg(feature = "uart")]
     ports::Port::setup_uart();
+    // Persistent storage setup.
+    #[cfg(feature = "storage")]
+    ports::Port::init_storage();
 }
 
 #[cfg(any(target_arch = "riscv32", target_arch = "xtensa"))]

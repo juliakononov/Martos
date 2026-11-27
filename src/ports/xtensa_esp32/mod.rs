@@ -5,6 +5,8 @@ pub mod network;
 pub mod peripherals;
 #[cfg(feature = "preemptive")]
 mod preempt;
+#[cfg(feature = "storage")]
+pub mod storage;
 
 use crate::ports::PortTrait;
 #[cfg(feature = "network")]
@@ -70,6 +72,26 @@ impl PortTrait for XtensaEsp32 {
     #[cfg(feature = "network")]
     fn get_esp_now() -> EspNow<'static> {
         network::get_esp_now()
+    }
+
+    #[cfg(feature = "storage")]
+    fn init_storage() {
+        storage::init_storage();
+    }
+
+    #[cfg(feature = "storage")]
+    fn storage_capacity() -> u32 {
+        storage::storage_capacity()
+    }
+
+    #[cfg(feature = "storage")]
+    fn storage_read(offset: u32, buf: &mut [u8]) -> Result<(), crate::ports::StorageError> {
+        storage::storage_read(offset, buf)
+    }
+
+    #[cfg(feature = "storage")]
+    fn storage_write(offset: u32, data: &[u8]) -> Result<(), crate::ports::StorageError> {
+        storage::storage_write(offset, data)
     }
 
     #[cfg(feature = "preemptive")]

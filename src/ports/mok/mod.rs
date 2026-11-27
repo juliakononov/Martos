@@ -2,6 +2,8 @@ pub mod hardware_timer;
 pub mod memory_manager;
 #[cfg(feature = "network")]
 pub mod network;
+#[cfg(feature = "storage")]
+pub mod storage;
 #[cfg(feature = "uart")]
 pub mod uart;
 
@@ -60,6 +62,26 @@ impl PortTrait for Mok {
     fn init_network() {
         network::init_network();
     }
+    #[cfg(feature = "storage")]
+    fn init_storage() {
+        storage::init_storage();
+    }
+
+    #[cfg(feature = "storage")]
+    fn storage_capacity() -> u32 {
+        storage::storage_capacity()
+    }
+
+    #[cfg(feature = "storage")]
+    fn storage_read(offset: u32, buf: &mut [u8]) -> Result<(), crate::ports::StorageError> {
+        storage::storage_read(offset, buf)
+    }
+
+    #[cfg(feature = "storage")]
+    fn storage_write(offset: u32, data: &[u8]) -> Result<(), crate::ports::StorageError> {
+        storage::storage_write(offset, data)
+    }
+
     #[cfg(feature = "preemptive")]
     fn setup_interrupt() {}
     #[cfg(feature = "preemptive")]
