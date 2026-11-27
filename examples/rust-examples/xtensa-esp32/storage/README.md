@@ -1,6 +1,6 @@
 # Rust example for xtensa esp32 architecture
 
-Example of using the RAID-like storage of Martos (`storage` feature).
+Example of using the RAID-like storage of Martos (`storage-esp32` feature).
 
 The example writes a test buffer to the local persistent storage of the node,
 reads it back and prints the result. While the ESP32 storage port is not implemented,
